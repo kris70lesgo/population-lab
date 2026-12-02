@@ -1,0 +1,32 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "frontend": {
+      "root": ".",
+      "framework": "nextjs",
+      "bindings": [
+        { "type": "service", "service": "coordinator", "format": "url", "env": "COORDINATOR_URL" }
+      ]
+    },
+    "coordinator": {
+      "root": "backend/",
+      "framework": "fastapi",
+      "entrypoint": "main:app",
+      "bindings": [
+        { "type": "service", "service": "privacy_guard", "format": "url", "env": "PRIVACY_GUARD_URL" },
+        { "type": "service", "service": "behavior_estimator", "format": "url", "env": "BEHAVIOR_ESTIMATOR_URL" },
+        { "type": "service", "service": "population_builder", "format": "url", "env": "POPULATION_BUILDER_URL" },
+        { "type": "service", "service": "consumer_panel", "format": "url", "env": "CONSUMER_PANEL_URL" },
+        { "type": "service", "service": "insights_analyst", "format": "url", "env": "INSIGHTS_ANALYST_URL" }
+      ]
+    },
+    "privacy_guard": { "root": "backend/", "framework": "fastapi", "entrypoint": "privacy_guard:app" },
+    "behavior_estimator": { "root": "backend/", "framework": "fastapi", "entrypoint": "behavior_estimator:app" },
+    "population_builder": { "root": "backend/", "framework": "fastapi", "entrypoint": "population_builder:app" },
+    "consumer_panel": { "root": "backend/", "framework": "fastapi", "entrypoint": "consumer_panel:app" },
+    "insights_analyst": { "root": "backend/", "framework": "fastapi", "entrypoint": "insights_analyst:app" }
+  },
+  "rewrites": [
+    { "source": "/(.*)", "destination": { "service": "frontend" } }
+  ]
+}

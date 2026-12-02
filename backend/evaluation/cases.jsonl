@@ -1,0 +1,16 @@
+{"id":"email-1","text":"Contact the product team at research@example.org for details.","contains_target":"email"}
+{"id":"email-2","text":"Reach us at hello+panel@demo.co.in.","contains_target":"email"}
+{"id":"phone-1","text":"Call the participant on 9876543210 tomorrow.","contains_target":"phone"}
+{"id":"phone-2","text":"The callback number is +91 98765 43210.","contains_target":"phone"}
+{"id":"phone-3","text":"Use 9123456789 for the fictional contact record.","contains_target":"phone"}
+{"id":"aadhaar-1","text":"Example identifier 1234 5678 9012 should be removed.","contains_target":"aadhaar_like"}
+{"id":"aadhaar-2","text":"Reference 9876-5432-1098 in the test note.","contains_target":"aadhaar_like"}
+{"id":"aadhaar-3","text":"ID: 123456789012","contains_target":"aadhaar_like"}
+{"id":"key-1","text":"Token sk-abcdefghijklmnopqrstuvwxyz123456","contains_target":"api_key"}
+{"id":"key-2","text":"Google key AIza123456789012345678901234567890","contains_target":"api_key"}
+{"id":"bearer-1","text":"Authorization: Bearer abcdefghijklmnopqrstuvwxyz123456","contains_target":"bearer_token"}
+{"id":"safe-1","text":"A monthly plan for independent designers.","contains_target":null}
+{"id":"safe-2","text":"The price is ₹499 in India.","contains_target":null}
+{"id":"safe-3","text":"Audience is adults aged 18 to 35.","contains_target":null}
+{"id":"safe-4","text":"Our product helps teams save about 2 hours a week.","contains_target":null}
+{"id":"safe-5","text":"Compare plans at 299, 499, and 799 rupees.","contains_target":null}
