@@ -1,0 +1,147 @@
+\documentclass[sigconf,nonacm]{acmart}
+
+\settopmatter{printacmref=false,printfolios=true}
+\acmConference[SafeOSE '27 Hackathon]{NDSS Workshop on Security, Privacy, and Trust in Open-Source Ecosystems and Standards}{2027}{Seoul, Republic of Korea}
+\acmBooktitle{SafeOSE '27 Open-Source AI Security Hackathon}
+\acmYear{2027}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\emergencystretch=1.5em
+
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+
+\begin{document}
+
+\title{Population Lab: An Auditable NLIP Workflow for Privacy-Screened Synthetic Market Experiments}
+
+\author{Yugant Jha}
+\affiliation{\institution{Independent project contributor}\country{India}}
+
+\begin{abstract}
+Multi-agent demonstrations often hide how a user brief crosses service and model boundaries. Population Lab makes those handoffs inspectable through a bounded pricing-study workflow: a coordinator sends structured Natural Language Interaction Protocol (NLIP) messages to five role-specific services; a pattern-based privacy guard screens brief fields before one service calls DeepSeek; deterministic code then generates fictional profiles, samples choices, and summarizes scenarios. Each run exposes route metadata and safe payload summaries. A 16-case authored check set detected 11 of 11 positive examples and redacted none of five negative controls. These results describe only the small test set. Population Lab does not interview people or validate demand. It demonstrates a reproducible NLIP composition pattern and a model-boundary privacy check, with explicit limits on both.
+\end{abstract}
+
+\keywords{NLIP, multi-agent systems, privacy filtering, synthetic data, reproducibility}
+
+\maketitle
+
+\section{Introduction}
+
+An agent workflow may involve a user interface, coordinator, specialized services, external tools, and a language model. Without a standard message boundary, it is difficult to review which component received a request, what action it was permitted to perform, and where user-supplied text crossed into an external model. Population Lab uses a small market-pricing scenario to make that path visible. Its primary contribution is the inspectable multi-service NLIP workflow, not a claim that generated respondents predict customers.
+
+The example study asks which monthly price for an AI productivity subscription is worth testing with real customers. Public India research provides context for the scenario: a Google--Kantar study surveyed more than 8,000 people across 18 cities and reported broad interest in productivity and early generative-AI use. A separate Rutgers tracker reports AI adoption and use among working-age adults in India. Neither source provides product-specific purchase intent for this study; neither is used as a training label or numeric calibration [4,5]. The application keeps that distinction explicit.
+
+This submission makes three contributions. First, five separately addressable services exchange structured NLIP JSON messages under role-specific sender, recipient, action, and conversation-token checks. Second, a privacy service redacts common direct-identifier patterns before a model request, and the estimator repeats the check at its boundary. Third, the dashboard exposes a per-run protocol trace and separates model hypotheses from seeded synthetic sampling. The services share one implementation and one model provider; this is an inspectable prototype, not a demonstration of cross-vendor interoperability. The project is submitted under the hackathon's representative multi-agent use-case area [3].
+
+\section{Workflow and architecture}
+
+The Next.js dashboard submits a validated study brief to a FastAPI coordinator. The coordinator creates a conversation token and routes tasks as structured JSON messages using the NLIP Python SDK [1]. Every message contains a sender, recipient, registered action, and payload. The coordinator validates response type, route, action, and token before accepting a result. In local development, agent requests use a generated bearer credential. On Vercel, private service bindings connect the services.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=0.34cm,
+  service/.style={draw=black!35, rounded corners=2pt, fill=black!3, align=center, minimum height=0.82cm, text width=2.08cm, font=\small},
+  boundary/.style={draw=orange!65!black, rounded corners=2pt, fill=orange!8, align=center, minimum height=0.82cm, text width=2.08cm, font=\small},
+  arrow/.style={-{Stealth[length=2mm]}, draw=black!60, line width=0.6pt}
+]
+\node[service] (ui) {Researcher brief};
+\node[service, right=of ui] (coord) {Coordinator, NLIP routing};
+\node[boundary, right=of coord] (privacy) {Privacy guard, redact patterns};
+\node[boundary, right=of privacy] (model) {Estimator, DeepSeek call};
+\node[service, right=of model] (population) {Population builder, fictional profiles};
+\node[service, right=of population] (panel) {Consumer panel, seeded choices};
+\node[service, right=of panel] (analyst) {Insights analyst, scenario summary};
+\draw[arrow] (ui) -- (coord);
+\draw[arrow] (coord) -- (privacy);
+\draw[arrow] (privacy) -- (model);
+\draw[arrow] (model) -- (population);
+\draw[arrow] (population) -- (panel);
+\draw[arrow] (panel) -- (analyst);
+\node[above=0.12cm of privacy, font=\scriptsize, text=orange!55!black] {NLIP ingress/model boundary};
+\end{tikzpicture}
+\caption{One study run crosses five role-specific HTTP services. The estimator is the only service that calls an LLM; subsequent profile generation, sampling, and aggregation are code.}
+\Description{Left-to-right workflow from the researcher brief through the coordinator, privacy guard, DeepSeek estimator, synthetic population builder, consumer panel sampler, and insight summarizer.}
+\label{fig:workflow}
+\end{figure*}
+
+The five services implement distinct tasks: \texttt{privacy\_guard} sanitizes brief fields; \texttt{behavior\_estimator} obtains segment-by-price hypotheses; \texttt{population\_builder} generates a fictional cohort; \texttt{consumer\_panel} samples choices and repeated cohorts; and \texttt{insights\_analyst} aggregates scenarios. They are role-separated FastAPI services built from a shared service implementation rather than independently authored agents. Only the estimator calls the external DeepSeek Chat Completions API. In DeepSeek mode, a missing key or invalid model response is surfaced as an error; the system does not silently substitute the local baseline.
+
+The coordinator records transport, HTTP status, elapsed time, retry count, payload byte counts, and bounded previews of task inputs and outputs. It omits API keys and raw model prompts from the trace. The trace lets a reviewer inspect the message path without presenting hidden model reasoning as an audit artifact.
+
+\section{Privacy boundary and model behavior}
+
+The privacy guard scans six brief fields: product name, description, research question, target market, audience context, and evidence context. Its current policy recognizes five patterns: email addresses, Indian mobile numbers, Aadhaar-like 12-digit strings, API-key-like strings, and bearer tokens. Matches are replaced with typed markers, and redaction counts and policy version are returned. The behavior estimator runs the same sanitizer again immediately before constructing its model prompt.
+
+The filter is deliberately narrow and inspectable. It is not named-entity recognition, a general-purpose DLP system, or a privacy guarantee. Names, addresses, unusual identifiers, obfuscation, and sensitive facts outside these patterns may pass through. The interface warns users not to submit personal information. The appropriate claim is that common direct-identifier patterns are screened at a visible boundary, not that the brief is made anonymous.
+
+The model receives a sanitized brief, prices, and declared segment descriptions. It must return one bounded probability and short rationale per segment and price. The estimator validates the response schema and required combinations, then enforces a non-increasing probability as price rises by clamping each estimate to the prior price's value. Public adoption or productivity statistics are treated as broad context only; the UI and model instruction state that they do not measure willingness to pay for this product.
+
+\section{Synthetic panel and analysis}
+
+Population Lab separates a language-model hypothesis from a simulated choice. For segment \(s\) and price \(p\), the estimator supplies \(\hat q_{s,p}\). A seeded generator creates fictional profiles from declared segment shares and attribute ranges. For a simulated person \(i\) in segment \(s\), the sampler draws \(u_i\) from a seeded uniform generator and records a purchase when \(u_i < \hat q_{s,p}\). For panel size \(N\), the observed adoption rate is \(\sum_i \mathbf{1}[u_i < \hat q_{s,p}]/N\). A separate model-expected rate averages the probabilities themselves.
+
+The dashboard compares \(N=10,100,1000\), and each run repeats the experiment across 100 deterministic cohort seeds. It reports simulated adoption percentiles and how often a price ranks first under the simulator. These ranges measure variation from the simulator's seeded draws while holding the model probabilities and segment assumptions fixed. They are not confidence intervals for real customers and omit uncertainty in DeepSeek's estimates. The revenue index is a modeled comparison, not a forecast.
+
+\begin{table}[t]
+\caption{Roles, model use, and whether outputs are empirical}
+\label{tab:services}
+\small
+\begin{tabularx}{\columnwidth}{@{}lXl@{}}
+\toprule
+Service & Output & Source \\
+\midrule
+Privacy guard & Redacted brief and counts & Pattern rules \\
+Behavior estimator & Segment-price hypotheses & DeepSeek API \\
+Population builder & Fictional profiles & Seeded code \\
+Consumer panel & Simulated choices and variation & Seeded code \\
+Insights analyst & Aggregated scenarios & Deterministic code \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Evaluation}
+
+\subsection{Authored redaction checks}
+The repository contains 16 labeled examples: 11 positive cases spanning the implemented pattern types and 5 negative controls containing ordinary product, age, and price text. The evaluation runner reports 11/11 positive detections (recall 1.00 on this set) and 0/5 negative controls redacted (false-positive rate 0.00 on this set). These are counts on examples written to match the regular expressions, not a representative privacy benchmark. They do not estimate real-world recall, robustness to obfuscation, or privacy risk.
+
+\subsection{Operational path}
+The production health endpoint reports the coordinator and all five services, plus whether the estimator has a DeepSeek key configured. A live run can be reproduced using the public dashboard in DeepSeek mode; the trace should contain the five registered service actions and the estimator's returned model metadata. A successful health check establishes service availability, not the quality of market estimates. Provider output is schema-validated, and an invalid estimate stops the DeepSeek run rather than falling back to fabricated output.
+
+\subsection{Interpretation}
+The system demonstrates routing, boundary checks, traceability, and reproducibility for a small NLIP use case. It does not evaluate cross-implementation interoperability, adversarial prompt injection comprehensively, privacy leakage under paraphrase, or predictive accuracy against observed purchases. The multi-agent contribution is composition and observability; the five roles should not be mistaken for five independent LLMs.
+
+\section{Limitations and responsible use}
+
+The panel is fictional and algorithmically generated; it contains no surveyed people or customer dataset. Segment shares, profile ranges, and the local baseline are declared assumptions. DeepSeek estimates are uncalibrated hypotheses. Larger \(N\) smooths seeded variation but cannot improve empirical validity. The public India context is secondary research about broad AI use and productivity interest, not price-specific purchase intent. No result should be described as validated demand, a market forecast, or evidence that customers will buy.
+
+The redaction policy may miss or over-redact text; the demo is intended for fictional or public aggregate briefs. The local shared credential is suitable for a loopback demo, not public deployment. Although the hosted prototype uses private Vercel service bindings, this submission does not claim a hardened production security architecture. Further work should evaluate a broader adversarial corpus, measure privacy leakage, test independently implemented NLIP agents, and compare hypotheses with consented real responses before making predictive claims.
+
+\section{Reproducibility}
+
+The source repository contains the working app, locked dependencies, evaluation examples and runner, architecture decision, setup steps, and a demo outline [2]. This manuscript was prepared against commit \texttt{80ebd7c}. The deployed dashboard is available at \url{https://population-lab-two.vercel.app/dashboard}. From the repository root, install Node dependencies and run \texttt{npm run dev:all}; the launcher starts the dashboard, coordinator, and five local agents. Configure \texttt{DEEPSEEK\_API\_KEY} only in \texttt{backend/.env} for model mode. The baseline mode makes no model call and exists as a comparison. Reproduce the redaction checks with \texttt{cd backend \&\& uv run python -m evaluation.run}. The seed is visible in each study and fixes the generated cohort and random draws. At report preparation, the production health endpoint returned HTTP 200 for the coordinator and all five agents and reported DeepSeek as configured. This is an availability check, not a successful model-inference or market-validity result.
+
+\section{Conclusion}
+
+Population Lab shows how an NLIP coordinator can make a small multi-service workflow inspectable while placing a narrow pattern-based privacy check before an external model call. Its value is a concrete, runnable example of structured agent handoffs and explicit uncertainty boundaries. The application remains a synthetic simulator; real customer evidence is required before using its output to make market decisions.
+
+\begin{thebibliography}{9}
+\bibitem{nlip}
+NLIP Project. \emph{NLIP Python SDK}. Source repository. \url{https://github.com/nlip-project/nlip_sdk}.
+
+\bibitem{safeose}
+Population Lab. 2026. \emph{Source code repository, evaluation artifacts, and setup instructions}. \url{https://github.com/kris70lesgo/population-lab}.
+
+\bibitem{hackathon}
+NDSS SafeOSE '27. \emph{Open-Source AI Security Hackathon: Participation and Submission Requirements}. \url{https://safe-ose.github.io/hackathons.html#participation}.
+
+\bibitem{googlekantar}
+Google India and Kantar. 2025. \emph{75\% of Indians desire a daily growth collaborator}. Survey of more than 8,000 people across 18 Indian cities. \url{https://blog.google/intl/en-in/products/75-of-indians-desire-a-daily-growth-collaborator-google-kantar-report/}.
+
+\bibitem{rutgers}
+Kiran Garimella. 2026. \emph{Generative AI Adoption Tracker: India}. Rutgers University School of Communication and Information. \url{https://genai-india.sci.rutgers.edu/}.
+\end{thebibliography}
+
+\end{document}
