@@ -135,7 +135,11 @@ async def _estimate_segments(payload: dict[str, Any]) -> dict[str, Any]:
         "with keys estimates and note. Include exactly one estimate for every supplied segment and "
         "price, with segment, price, adoption_probability from 0 to 1, and a short rationale. "
         "Keep probabilities non-increasing as price rises within each segment. These are hypotheses, "
-        "not measured or statistically calibrated market results."
+        "not measured or statistically calibrated market results. Published adoption, awareness, or "
+        "productivity-interest statistics are broad context, not product-specific willingness-to-pay "
+        "or conversion evidence; do not use them as if they directly measured purchase intent. "
+        "When no price-specific respondent data is supplied, explicitly describe price probabilities "
+        "as unvalidated hypotheses."
     )
     body = {
         "model": model_name,

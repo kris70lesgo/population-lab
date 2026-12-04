@@ -12,6 +12,12 @@ import type {
 
 const SAMPLE_SIZES = [10, 100, 1000];
 const DEFAULT_PRICES = [299, 499, 799];
+const INDIA_AI_RESEARCH_CONTEXT = [
+  "Published India context (not product-specific willingness-to-pay evidence): Google and Kantar surveyed 8,000+ people across 18 Indian cities in 2024–25; 31% said they had tried a generative AI tool and 72% wanted to be more productive in daily life. These figures describe AI awareness/use and productivity needs; they do not measure purchase intent or conversion at the prices in this study.",
+  "Source: https://blog.google/intl/en-in/products/75-of-indians-desire-a-daily-growth-collaborator-google-kantar-report/",
+  "A Rutgers India tracker reports survey data from 1,795 working-age adults on AI adoption and use. It does not publish a product-specific willingness-to-pay estimate; raw data access is by contacting the researchers.",
+  "Source: https://genai-india.sci.rutgers.edu/",
+].join("\n\n");
 const WORKFLOW_STAGES = [
   { id: "brief", label: "Validate research brief" },
   { id: "privacy", label: "Privacy check before model" },
@@ -237,9 +243,24 @@ export default function SimulatorDashboard() {
 
             <details className="evidence-details">
               <summary>Have existing research? Add context <span>OPTIONAL</span></summary>
-              <label className="field-label input-label" htmlFor="evidence-context">ANONYMIZED FINDINGS</label>
+              <div className="public-evidence-card">
+                <div className="field-label">PUBLISHED INDIA CONTEXT</div>
+                <p>Real survey findings on AI use and productivity needs. They do not tell us whether this product will sell at these prices.</p>
+                <div className="public-evidence-links">
+                  <a href="https://blog.google/intl/en-in/products/75-of-indians-desire-a-daily-growth-collaborator-google-kantar-report/" target="_blank" rel="noreferrer">Google × Kantar · 8,000+ people</a>
+                  <a href="https://genai-india.sci.rutgers.edu/" target="_blank" rel="noreferrer">Rutgers India GenAI tracker · n=1,795</a>
+                </div>
+                <button
+                  className="evidence-add-button"
+                  type="button"
+                  onClick={() => setEvidenceContext((current) => current.includes("Published India context") ? current : [current.trim(), INDIA_AI_RESEARCH_CONTEXT].filter(Boolean).join("\n\n"))}
+                >
+                  Add sourced context to this brief
+                </button>
+              </div>
+              <label className="field-label input-label" htmlFor="evidence-context">EVIDENCE OR ASSUMPTIONS</label>
               <textarea id="evidence-context" className="research-textarea" placeholder="For example: 42 of 80 survey respondents said…" value={evidenceContext} onChange={(event) => setEvidenceContext(event.target.value)} rows={3} maxLength={1500} />
-              <p className="field-help">Aggregate findings only. Don’t include names, emails, or other personal information.</p>
+              <p className="field-help">Keep sources and sample sizes. Don’t include names, emails, or other personal information.</p>
             </details>
 
             <div className="divider" />

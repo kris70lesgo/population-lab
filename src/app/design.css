@@ -2639,6 +2639,44 @@ h1 em,
   letter-spacing: 0.08em;
 }
 
+.public-evidence-card {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid #d8ddd4;
+  background: rgba(255, 255, 255, 0.38);
+}
+
+.public-evidence-card > .field-label {
+  font-size: 8px;
+}
+
+.public-evidence-card p {
+  margin: 7px 0 10px;
+  color: #72807b;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.public-evidence-links {
+  display: grid;
+  gap: 6px;
+}
+
+.public-evidence-links a {
+  color: #24443a;
+  font-size: 10px;
+  text-underline-offset: 2px;
+}
+
+.evidence-add-button {
+  margin-top: 11px;
+  padding: 7px 9px;
+  border: 1px solid #b9c6ba;
+  background: #f7f5ed;
+  color: #24443a;
+  font-size: 9px;
+}
+
 .workflow-card {
   margin-bottom: 15px;
   padding: 20px 22px 17px;
